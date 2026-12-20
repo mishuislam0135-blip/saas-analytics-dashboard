@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MFI Mishu — SaaS Analytics Dashboard Demo</title>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          boxShadow: {
+            'glow-blue': '0 0 20px rgba(59, 130, 246, 0.55), 0 0 40px rgba(37, 99, 235, 0.25)',
+            'glow-sm': '0 0 12px rgba(59, 130, 246, 0.4)',
+          },
+          keyframes: {
+            bounceIn: {
+              '0%': { opacity: '0', transform: 'scale(0.5) translateY(12px)' },
+              '70%': { opacity: '1', transform: 'scale(1.08) translateY(-2px)' },
+              '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+            }
+          },
+          animation: {
+            'bounce-in-1': 'bounceIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
+            'bounce-in-2': 'bounceIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) 0.05s forwards',
+            'bounce-in-3': 'bounceIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s forwards',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar for dark SaaS aesthetic */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    html, body {
+      overflow-x: hidden;
+      max-width: 100vw;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-blue-500/30 selection:text-blue-200 overflow-x-hidden">
+
+  <!-- TOP BANNER DISCLAIMER -->
+  <div id="disclaimer-banner" class="w-full bg-gradient-to-r from-blue-950 via-slate-900 to-indigo-950 border-b border-blue-500/25 px-4 py-2 text-center text-xs sm:text-sm text-blue-100 relative z-50">
+    <div class="max-w-7xl mx-auto flex items-center justify-center gap-2 flex-wrap">
+      <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30">
+        DEMO
+      </span>
+      <span>Interactive Frontend Demo (GitHub Pages Static Host) — Production backend/APIs are wired server-side per client spec.</span>
+    </div>
+  </div>
+
+  <!-- MAIN APP WRAPPER -->
+  <div class="flex min-h-[calc(100vh-40px)] w-full overflow-x-hidden relative">
+
+    <!-- MOBILE SIDEBAR BACKDROP -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-40 hidden lg:hidden transition-opacity"></div>
+
+    <!-- RESPONSIVE SIDEBAR DRAWER -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 lg:z-30 h-screen lg:h-[calc(100vh-40px)] w-64 shrink-0 bg-slate-900/95 border-r border-slate-800/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out">
+      
+      <!-- Sidebar Brand Header -->
+      <div class="h-16 px-5 flex items-center justify-between border-b border-slate-800/80">
+        <a href="#" class="flex items-center gap-3 group">
+          <!-- Glowing blue-background "M" logo -->
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-600 flex items-center justify-center shadow-glow-blue group-hover:scale-105 transition-transform duration-200 border border-blue-400/40">
+            <span class="text-white font-extrabold text-lg tracking-tight leading-none">M</span>
+          </div>
+          <div class="flex flex-col">
+            <span id="brand-name-sidebar" class="font-bold text-sm tracking-tight text-white">MFI Mishu</span>
+            <span class="text-[11px] text-blue-400 font-medium">SaaS Analytics</span>
+          </div>
+        </a>
+        <!-- Close button for mobile drawer -->
+        <button id="close-sidebar-btn" aria-label="Close sidebar" class="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Sidebar Navigation -->
+      <nav class="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
+        <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Overview</p>
+        <a href="#overview" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl bg-blue-600/15 text-blue-400 border border-blue-500/25 font-medium text-sm transition-colors">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+          Dashboard
+        </a>
+        <a href="#analytics" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 font-medium text-sm transition-colors">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 14l4-4 4 4 5-6"/></svg>
+          Revenue Analytics
+        </a>
+        <a href="#customers" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 font-medium text-sm transition-colors">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Accounts & Billing
+        </a>
+
+        <p class="px-3 pt-5 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Live Links</p>
+        <a id="portfolio-link" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 font-medium text-sm transition-colors">
+          <span class="flex items-center gap-3">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            Main Portfolio
+          </span>
+          <svg class="w-3.5 h-3.5 opacity-60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+        </a>
+        <a id="ecommerce-link" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 font-medium text-sm transition-colors">
+          <span class="flex items-center gap-3">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            E-Commerce Demo
+          </span>
+          <svg class="w-3.5 h-3.5 opacity-60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+        </a>
+      </nav>
+
+      <!-- Sidebar User Card -->
+      <div class="p-4 border-t border-slate-800/80">
+        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-800/50 border border-slate-700/50">
+          <img id="sidebar-avatar" src="./mishu1.png" alt="MFI Mishu" onerror="this.onerror=null;this.classList.add('hidden');var fb=document.getElementById('sidebar-avatar-fallback');if(fb)fb.classList.remove('hidden');" class="w-9 h-9 rounded-full object-cover border border-blue-400/50 shrink-0" />
+          <div id="sidebar-avatar-fallback" class="hidden w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-600 flex items-center justify-center text-white font-extrabold text-sm shadow-glow-blue border border-blue-400/40 shrink-0" aria-label="MFI Mishu">M</div>
+          <div class="min-w-0 flex-1">
+            <p id="brand-name-profile" class="text-xs font-semibold text-white truncate">MFI Mishu</p>
+            <p id="brand-email-profile" class="text-[11px] text-slate-400 truncate">mishuislam0135@gmail.com</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0 w-full">
+
+      <!-- TOP HEADER BAR -->
+      <header class="sticky top-0 z-20 h-16 glass-panel border-b border-slate-800/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Mobile hamburger menu -->
+          <button id="open-sidebar-btn" aria-label="Open sidebar" class="lg:hidden p-2 rounded-xl text-slate-300 hover:text-white bg-slate-900 border border-slate-800 hover:border-slate-700 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-bold text-white truncate">Analytics Overview</h1>
+            <p class="hidden sm:block text-xs text-slate-400">Real-time SaaS KPIs, cohort revenue, and customer subscriptions.</p>
+          </div>
+        </div>
+
+        <!-- 7D / 30D / 90D TIMEFRAME SWITCHER -->
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="inline-flex p-1 rounded-xl bg-slate-900 border border-slate-800" role="tablist" aria-label="Date range">
+            <button type="button" data-range="7D" class="range-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 text-slate-400 hover:text-white">7D</button>
+            <button type="button" data-range="30D" class="range-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 bg-blue-600 text-white shadow-glow-sm">30D</button>
+            <button type="button" data-range="90D" class="range-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 text-slate-400 hover:text-white">90D</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- DASHBOARD BODY -->
+      <main id="overview" class="flex-1 px-4 sm:px-6 lg:px-8 py-6 pb-28 space-y-6 max-w-7xl w-full mx-auto">
+
+        <!-- KPI CARDS GRID -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+          <!-- KPI 1: MRR -->
+          <div class="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-5 hover:border-blue-500/40 transition-colors">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-medium text-slate-400 uppercase tracking-wide">Monthly Recurring Revenue</span>
+              <span class="p-2 rounded-lg bg-blue-500/10 text-blue-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </span>
+            </div>
+            <div class="flex items-baseline gap-2 flex-wrap">
+              <span id="kpi-mrr" class="text-2xl font-bold text-white">$48,290</span>
+              <span id="kpi-mrr-delta" class="inline-flex items-center text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">+14.2%</span>
+            </div>
+            <p class="mt-2 text-xs text-slate-500">Compared to previous period</p>
+          </div>
+
+          <!-- KPI 2: Active Users -->
+          <div class="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-5 hover:border-blue-500/40 transition-colors">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-medium text-slate-400 uppercase tracking-wide">Active Workspaces</span>
+              <span class="p-2 rounded-lg bg-indigo-500/10 text-indigo-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </span>
+            </div>
+            <div class="flex items-baseline gap-2 flex-wrap">
+              <span id="kpi-users" class="text-2xl font-bold text-white">12,840</span>
+              <span id="kpi-users-delta" class="inline-flex items-center text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">+9.6%</span>
+            </div>
+            <p class="mt-2 text-xs text-slate-500">Paid & active trial teams</p>
+          </div>
+
+          <!-- KPI 3: Conversion Rate -->
+          <div class="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-5 hover:border-blue-500/40 transition-colors">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-medium text-slate-400 uppercase tracking-wide">Trial Conversion</span>
+              <span class="p-2 rounded-lg bg-sky-500/10 text-sky-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+              </span>
+            </div>
+            <div class="flex items-baseline gap-2 flex-wrap">
+              <span id="kpi-conv" class="text-2xl font-bold text-white">6.84%</span>
+              <span id="kpi-conv-delta" class="inline-flex items-center text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">+1.1%</span>
+            </div>
+            <p class="mt-2 text-xs text-slate-500">14-day free trial to paid</p>
+          </div>
+
+          <!-- KPI 4: Churn Rate -->
+          <div class="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-5 hover:border-blue-500/40 transition-colors">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-medium text-slate-400 uppercase tracking-wide">Net Churn Rate</span>
+              <span class="p-2 rounded-lg bg-rose-500/10 text-rose-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/></svg>
+              </span>
+            </div>
+            <div class="flex items-baseline gap-2 flex-wrap">
+              <span id="kpi-churn" class="text-2xl font-bold text-white">1.42%</span>
+              <span id="kpi-churn-delta" class="inline-flex items-center text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400">-0.3%</span>
+            </div>
+            <p class="mt-2 text-xs text-slate-500">Lower is healthier</p>
+          </div>
+        </section>
+
+        <!-- CHARTS SECTION -->
+        <section id="analytics" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Revenue Trend Canvas Chart (2 columns) -->
+          <div class="lg:col-span-2 bg-slate-900/80 border border-slate-800/80 rounded-2xl p-5 flex flex-col">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-sm font-semibold text-white">Revenue Trajectory</h2>
+                <p id="chart-subtitle" class="text-xs text-slate-400">Daily recurring revenue trend (30D window)</p>
+              </div>
+              <div class="flex items-center gap-4 text-xs text-slate-400">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Current</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span> Baseline</span>
+              </div>
+            </div>
+            <div class="relative w-full h-64 sm:h-72 flex-1">
+              <canvas id="revenueChart" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+
+          <!-- Plan Breakdown Inline SVG Donut Chart (1 column) -->
+          <div class="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <h2 class="text-sm font-semibold text-white">Revenue by Plan</h2>
+              <p class="text-xs text-slate-400">Distribution of active subscriptions</p>
+            </div>
+
+            <div class="my-4 flex items-center justify-center">
+              <svg id="donut-svg" viewBox="0 0 180 180" class="w-44 h-44 -rotate-90">
+                <!-- Background ring -->
+                <circle cx="90" cy="90" r="68" fill="none" stroke="#1e293b" stroke-width="20"></circle>
+                <!-- Enterprise segment -->
+                <circle id="seg-enterprise" cx="90" cy="90" r="68" fill="none" stroke="#3b82f6" stroke-width="20" stroke-linecap="butt" stroke-dasharray="0 427" class="transition-all duration-700 ease-out"></circle>
+                <!-- Pro segment -->
+                <circle id="seg-pro" cx="90" cy="90" r="68" fill="none" stroke="#6366f1" stroke-width="20" stroke-linecap="butt" stroke-dasharray="0 427" class="transition-all duration-700 ease-out"></circle>
+                <!-- Starter segment -->
+                <circle id="seg-starter" cx="90" cy="90" r="68" fill="none" stroke="#0ea5e9" stroke-width="20" stroke-linecap="butt" stroke-dasharray="0 427" class="transition-all duration-700 ease-out"></circle>
+              </svg>
+            </div>
+
+            <div id="plan-legend" class="space-y-2.5 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="flex items-center gap-2 text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Enterprise</span>
+                <span id="pct-enterprise" class="font-semibold text-white">52%</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="flex items-center gap-2 text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Pro Team</span>
+                <span id="pct-pro" class="font-semibold text-white">33%</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="flex items-center gap-2 text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> Starter</span>
+                <span id="pct-starter" class="font-semibold text-white">15%</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SEARCHABLE ACCOUNTS TABLE -->
+        <section id="customers" class="bg-slate-900/80 border border-slate-800/80 rounded-2xl overflow-hidden">
+          <div class="p-5 border-b border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-sm font-semibold text-white">Customer Subscriptions</h2>
+              <p class="text-xs text-slate-400">Click any row to open the slide-over account detail drawer.</p>
+            </div>
+
+            <!-- Search Input -->
+            <div class="relative w-full sm:w-72">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+              <input id="table-search" type="text" placeholder="Search company, plan, or status..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-950/80 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all" />
+            </div>
+          </div>
+
+          <!-- overflow-x-auto wrapper for zero page horizontal overflow -->
+          <div class="w-full overflow-x-auto">
+            <table class="w-full min-w-[680px] text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-950/60 border-b border-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  <th class="px-5 py-3.5">Organization</th>
+                  <th class="px-5 py-3.5">Plan Tier</th>
+                  <th class="px-5 py-3.5">Status</th>
+                  <th class="px-5 py-3.5">Seats</th>
+                  <th class="px-5 py-3.5">MRR</th>
+                  <th class="px-5 py-3.5 text-right">Renewal</th>
+                </tr>
+              </thead>
+              <tbody id="accounts-tbody" class="divide-y divide-slate-800/60 text-sm">
+                <!-- Populated dynamically via JS -->
+              </tbody>
+            </table>
+          </div>
+          <div id="empty-state" class="hidden py-10 text-center text-sm text-slate-400">
+            No matching organizations found. Try a different search term.
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- SLIDE-OVER DETAIL DRAWER -->
+  <div id="detail-drawer-backdrop" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden transition-opacity"></div>
+  <aside id="detail-drawer" aria-hidden="true" class="fixed top-0 right-0 z-50 h-screen w-full max-w-md bg-slate-900 border-l border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
+    <div class="h-16 px-6 flex items-center justify-between border-b border-slate-800">
+      <div>
+        <h3 id="drawer-company" class="text-base font-bold text-white">Organization Details</h3>
+        <p id="drawer-id" class="text-xs text-slate-400">ID: ACC-0000</p>
+      </div>
+      <button id="close-drawer-btn" aria-label="Close detail drawer" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-6 space-y-6">
+      <div class="flex items-center justify-between p-4 rounded-2xl bg-slate-950/70 border border-slate-800">
+        <div>
+          <p class="text-xs text-slate-400">Monthly Contract Value</p>
+          <p id="drawer-mrr" class="text-2xl font-bold text-white mt-0.5">$0</p>
+        </div>
+        <span id="drawer-status-badge" class="px-3 py-1 rounded-full text-xs font-semibold">Active</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div class="p-4 rounded-xl bg-slate-800/40 border border-slate-800">
+          <p class="text-[11px] uppercase tracking-wide text-slate-400">Plan Tier</p>
+          <p id="drawer-plan" class="text-sm font-semibold text-white mt-1">—</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-800/40 border border-slate-800">
+          <p class="text-[11px] uppercase tracking-wide text-slate-400">Active Seats</p>
+          <p id="drawer-seats" class="text-sm font-semibold text-white mt-1">—</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-800/40 border border-slate-800">
+          <p class="text-[11px] uppercase tracking-wide text-slate-400">Next Renewal</p>
+          <p id="drawer-renewal" class="text-sm font-semibold text-white mt-1">—</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-800/40 border border-slate-800">
+          <p class="text-[11px] uppercase tracking-wide text-slate-400">Health Score</p>
+          <p id="drawer-health" class="text-sm font-semibold text-emerald-400 mt-1">94 / 100</p>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Primary Contact</h4>
+        <div class="p-4 rounded-xl bg-slate-800/40 border border-slate-800 space-y-1">
+          <p id="drawer-contact-name" class="text-sm font-semibold text-white">—</p>
+          <p id="drawer-contact-email" class="text-xs text-blue-400">—</p>
+          <p id="drawer-region" class="text-xs text-slate-400">—</p>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Recent Activity</h4>
+        <ul id="drawer-activity" class="space-y-3 text-xs text-slate-300">
+          <!-- Populated dynamically -->
+        </ul>
+      </div>
+    </div>
+
+    <div class="p-5 border-t border-slate-800 bg-slate-950/60 flex items-center gap-3">
+      <button id="drawer-copy-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors">
+        Copy Account Summary
+      </button>
+      <button id="drawer-close-footer" type="button" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors">
+        Close
+      </button>
+    </div>
+  </aside>
+
+  <!-- OVERLAP-SAFE FLOATING CONTACT WIDGET -->
+  <div id="contact-widget" class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+    <!-- Bounced Action Buttons -->
+    <div id="contact-menu" class="hidden flex-col items-end gap-2.5 mb-1">
+      <!-- WhatsApp -->
+      <a id="widget-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="group flex items-center gap-2.5 pl-3 pr-2 py-2 rounded-full bg-slate-900 border border-emerald-500/40 shadow-lg hover:border-emerald-400 transition-colors animate-bounce-in-1">
+        <span class="text-xs font-semibold text-emerald-300">WhatsApp</span>
+        <span class="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center text-white">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+        </span>
+      </a>
+      <!-- Telegram -->
+      <a id="widget-telegram" href="#" target="_blank" rel="noopener noreferrer" class="group flex items-center gap-2.5 pl-3 pr-2 py-2 rounded-full bg-slate-900 border border-sky-500/40 shadow-lg hover:border-sky-400 transition-colors animate-bounce-in-2">
+        <span class="text-xs font-semibold text-sky-300">Telegram</span>
+        <span class="w-8 h-8 rounded-full bg-sky-500 flex items-center justify-center text-white">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+        </span>
+      </a>
+      <!-- Gmail -->
+      <a id="widget-email" href="#" class="group flex items-center gap-2.5 pl-3 pr-2 py-2 rounded-full bg-slate-900 border border-rose-500/40 shadow-lg hover:border-rose-400 transition-colors animate-bounce-in-3">
+        <span class="text-xs font-semibold text-rose-300">Gmail</span>
+        <span class="w-8 h-8 rounded-full bg-rose-500 flex items-center justify-center text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        </span>
+      </a>
+    </div>
+
+    <!-- Main Floating Toggle Button -->
+    <button id="contact-toggle" type="button" aria-label="Open contact options" aria-expanded="false" class="w-13 h-13 p-3.5 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-glow-blue hover:scale-105 active:scale-95 transition-transform border border-blue-400/50 flex items-center justify-center">
+      <svg id="contact-icon-chat" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+      <svg id="contact-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2.5 rounded-xl bg-slate-800 border border-blue-500/40 text-xs font-medium text-white shadow-xl">
+    Copied to clipboard!
+  </div>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    // Pre-filled Configuration
+    const DASHBOARD_CONFIG = {
+      brandName: "MFI Mishu",
+      avatarImage: "./mishu2.png",
+      portfolioReturnUrl: "REPLACE_WITH_MAIN_PORTFOLIO_URL",
+      ecommerceDemoUrl: "REPLACE_WITH_ECOMMERCE_DEMO_URL",
+      telegramUrl: "https://t.me/Mfimishu0",
+      whatsappUrl: "https://wa.me/REPLACE_WITH_WHATSAPP_NUMBER",
+      email: "mishuislam0135@gmail.com"
+    };
+
+    // Mock Data per Timeframe
+    const TIMEFRAME_DATA = {
+      "7D": {
+        subtitle: "Daily recurring revenue trend (7D window)",
+        mrr: "$12,480", mrrDelta: "+6.4%",
+        users: "3,420", usersDelta: "+4.1%",
+        conv: "7.12%", convDelta: "+0.8%",
+        churn: "1.18%", churnDelta: "-0.2%",
+        labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+        current: [1420, 1680, 1590, 1890, 2040, 1820, 2040],
+        baseline: [1200, 1380, 1410, 1520, 1650, 1580, 1710],
+        plans: { enterprise: 48, pro: 35, starter: 17 }
+      },
+      "30D": {
+        subtitle: "Daily recurring revenue trend (30D window)",
+        mrr: "$48,290", mrrDelta: "+14.2%",
+        users: "12,840", usersDelta: "+9.6%",
+        conv: "6.84%", convDelta: "+1.1%",
+        churn: "1.42%", churnDelta: "-0.3%",
+        labels: ["W1", "W2", "W3", "W4", "W5", "W6", "W7"],
+        current: [5800, 6200, 6750, 7100, 7420, 7280, 7740],
+        baseline: [5100, 5400, 5600, 5950, 6100, 6000, 6350],
+        plans: { enterprise: 52, pro: 33, starter: 15 }
+      },
+      "90D": {
+        subtitle: "Weekly recurring revenue trend (90D window)",
+        mrr: "$142,650", mrrDelta: "+28.7%",
+        users: "38,190", usersDelta: "+21.4%",
+        conv: "6.41%", convDelta: "+1.9%",
+        churn: "1.65%", churnDelta: "-0.5%",
+        labels: ["Oct W1", "Oct W3", "Nov W1", "Nov W3", "Dec W1", "Dec W2", "Dec W3"],
+        current: [16200, 17800, 19400, 20800, 22100, 22950, 23400],
+        baseline: [14000, 14800, 15900, 16800, 17400, 18100, 18500],
+        plans: { enterprise: 56, pro: 30, starter: 14 }
+      }
+    };
+
+    // Mock Customer Accounts Table
+    const ACCOUNTS = [
+      {
+        id: "ACC-8841", company: "NovaCloud Systems", plan: "Enterprise", status: "Active",
+        seats: 120, mrr: "$4,800", renewal: "Jan 14, 2027", health: "96 / 100",
+        contact: "Sarah Jenkins", email: "sarah@novacloud.io", region: "North America (US-East)",
+        activity: ["Upgraded from 90 to 120 seats", "SSO SAML integration verified", "Invoice #4421 paid on time"]
+      },
+      {
+        id: "ACC-8832", company: "PixelForge Studio", plan: "Pro Team", status: "Active",
+        seats: 38, mrr: "$1,140", renewal: "Jan 02, 2027", health: "91 / 100",
+        contact: "Tariq Rahman", email: "tariq@pixelforge.dev", region: "Asia-Pacific (SG)",
+        activity: ["API webhook endpoint rotated", "Added 4 new team members", "Monthly report exported"]
+      },
+      {
+        id: "ACC-8819", company: "Velox Logistics", plan: "Enterprise", status: "Active",
+        seats: 210, mrr: "$8,400", renewal: "Feb 10, 2027", health: "98 / 100",
+        contact: "Elena Rostova", email: "e.rostova@velox.com", region: "Europe (EU-Central)",
+        activity: ["Annual contract renewed", "Custom SLA enabled", "Audit logs reviewed"]
+      },
+      {
+        id: "ACC-8805", company: "BrightCart Commerce", plan: "Pro Team", status: "Trial",
+        seats: 15, mrr: "$450", renewal: "Dec 28, 2026", health: "84 / 100",
+        contact: "Daniel Kim", email: "daniel@brightcart.shop", region: "North America (US-West)",
+        activity: ["Started 14-day Pro trial", "Connected Stripe sandbox", "Invited 5 reviewers"]
+      },
+      {
+        id: "ACC-8790", company: "Kinetix AI Labs", plan: "Starter", status: "Past Due",
+        seats: 8, mrr: "$199", renewal: "Dec 18, 2026", health: "62 / 100",
+        contact: "Maya Patel", email: "maya@kinetix.ai", region: "Europe (UK)",
+        activity: ["Payment retry scheduled", "Reminder email delivered", "Usage remains steady"]
+      },
+      {
+        id: "ACC-8774", company: "Zenith FinTech", plan: "Enterprise", status: "Active",
+        seats: 95, mrr: "$3,800", renewal: "Mar 01, 2027", health: "94 / 100",
+        contact: "Lucas Meyer", email: "lucas@zenithfin.ch", region: "Europe (EU-West)",
+        activity: ["SOC2 compliance pack downloaded", "Role permissions updated", "Zero downtime alerts"]
+      }
+    ];
+
+    let activeRange = "30D";
+    let selectedAccount = null;
+
+    // Apply Config values cleanly
+    function initConfig() {
+      try {
+        document.getElementById("brand-name-sidebar").textContent = DASHBOARD_CONFIG.brandName;
+        document.getElementById("brand-name-profile").textContent = DASHBOARD_CONFIG.brandName;
+        document.getElementById("brand-email-profile").textContent = DASHBOARD_CONFIG.email;
+        document.getElementById("sidebar-avatar").src = DASHBOARD_CONFIG.avatarImage;
+        document.getElementById("portfolio-link").href = DASHBOARD_CONFIG.portfolioReturnUrl;
+        document.getElementById("ecommerce-link").href = DASHBOARD_CONFIG.ecommerceDemoUrl;
+        document.getElementById("widget-whatsapp").href = DASHBOARD_CONFIG.whatsappUrl;
+        document.getElementById("widget-telegram").href = DASHBOARD_CONFIG.telegramUrl;
+        document.getElementById("widget-email").href = "mailto:" + DASHBOARD_CONFIG.email;
+      } catch (err) {
+        console.warn("Config initialization warning:", err);
+      }
+    }
+
+    // Status badge styling helper
+    function getStatusClasses(status) {
+      if (status === "Active") return "bg-emerald-500/15 text-emerald-400 border border-emerald-500/25";
+      if (status === "Trial") return "bg-blue-500/15 text-blue-400 border border-blue-500/25";
+      return "bg-rose-500/15 text-rose-400 border border-rose-500/25";
+    }
+
+    // Render searchable table
+    function renderTable(filterText = "") {
+      const tbody = document.getElementById("accounts-tbody");
+      const emptyState = document.getElementById("empty-state");
+      const query = filterText.trim().toLowerCase();
+
+      const filtered = ACCOUNTS.filter(acc =>
+        acc.company.toLowerCase().includes(query) ||
+        acc.plan.toLowerCase().includes(query) ||
+        acc.status.toLowerCase().includes(query) ||
+        acc.id.toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      tbody.innerHTML = filtered.map(acc => `
+        <tr data-id="${acc.id}" class="hover:bg-slate-800/50 cursor-pointer transition-colors">
+          <td class="px-5 py-3.5">
+            <div class="font-semibold text-white">${acc.company}</div>
+            <div class="text-xs text-slate-400">${acc.id}</div>
+          </td>
+          <td class="px-5 py-3.5 text-slate-300">${acc.plan}</td>
+          <td class="px-5 py-3.5">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusClasses(acc.status)}">
+              ${acc.status}
+            </span>
+          </td>
+          <td class="px-5 py-3.5 text-slate-300">${acc.seats}</td>
+          <td class="px-5 py-3.5 font-semibold text-white">${acc.mrr}</td>
+          <td class="px-5 py-3.5 text-right text-slate-400">${acc.renewal}</td>
+        </tr>
+      `).join("");
+
+      tbody.querySelectorAll("tr").forEach(row => {
+        row.addEventListener("click", () => {
+          const found = ACCOUNTS.find(a => a.id === row.dataset.id);
+          if (found) openDetailDrawer(found);
+        });
+      });
+    }
+
+    // Update KPI cards & Donut SVG
+    function updateDashboard(range) {
+      activeRange = range;
+      const data = TIMEFRAME_DATA[range];
+
+      document.getElementById("chart-subtitle").textContent = data.subtitle;
+      document.getElementById("kpi-mrr").textContent = data.mrr;
+      document.getElementById("kpi-mrr-delta").textContent = data.mrrDelta;
+      document.getElementById("kpi-users").textContent = data.users;
+      document.getElementById("kpi-users-delta").textContent = data.usersDelta;
+      document.getElementById("kpi-conv").textContent = data.conv;
+      document.getElementById("kpi-conv-delta").textContent = data.convDelta;
+      document.getElementById("kpi-churn").textContent = data.churn;
+      document.getElementById("kpi-churn-delta").textContent = data.churnDelta;
+
+      // Update Donut SVG (r = 68 => circumference ≈ 427.26)
+      const C = 2 * Math.PI * 68;
+      const entLen = (data.plans.enterprise / 100) * C;
+      const proLen = (data.plans.pro / 100) * C;
+      const staLen = (data.plans.starter / 100) * C;
+
+      const segEnt = document.getElementById("seg-enterprise");
+      const segPro = document.getElementById("seg-pro");
+      const segSta = document.getElementById("seg-starter");
+
+      segEnt.setAttribute("stroke-dasharray", `${entLen} ${C}`);
+      segEnt.setAttribute("stroke-dashoffset", "0");
+
+      segPro.setAttribute("stroke-dasharray", `${proLen} ${C}`);
+      segPro.setAttribute("stroke-dashoffset", `-${entLen}`);
+
+      segSta.setAttribute("stroke-dasharray", `${staLen} ${C}`);
+      segSta.setAttribute("stroke-dashoffset", `-${entLen + proLen}`);
+
+      document.getElementById("pct-enterprise").textContent = data.plans.enterprise + "%";
+      document.getElementById("pct-pro").textContent = data.plans.pro + "%";
+      document.getElementById("pct-starter").textContent = data.plans.starter + "%";
+
+      drawRevenueChart(data);
+    }
+
+    // Responsive HTML5 Canvas Line/Area Chart
+    function drawRevenueChart(data) {
+      const canvas = document.getElementById("revenueChart");
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const width = Math.max(rect.width, 280);
+      const height = Math.max(rect.height, 220);
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      const pad = { top: 20, right: 16, bottom: 32, left: 48 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+
+      const allVals = [...data.current, ...data.baseline];
+      const maxVal = Math.max(...allVals) * 1.12;
+      const minVal = 0;
+
+      // Grid lines + Y labels
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+      ctx.lineWidth = 1;
+      ctx.font = "11px Inter, sans-serif";
+      ctx.fillStyle = "#94a3b8";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+
+      const steps = 4;
+      for (let i = 0; i <= steps; i++) {
+        const y = pad.top + (plotH / steps) * i;
+        const val = maxVal - ((maxVal - minVal) / steps) * i;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(width - pad.right, y);
+        ctx.stroke();
+        const label = val >= 1000 ? "$" + (val / 1000).toFixed(1) + "k" : "$" + Math.round(val);
+        ctx.fillText(label, pad.left - 8, y);
+      }
+
+      const getX = idx => pad.left + (plotW / (data.labels.length - 1)) * idx;
+      const getY = val => pad.top + plotH - ((val - minVal) / (maxVal - minVal)) * plotH;
+
+      // X axis labels
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      data.labels.forEach((lbl, i) => {
+        ctx.fillText(lbl, getX(i), height - pad.bottom + 10);
+      });
+
+      // Baseline dashed line
+      ctx.beginPath();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 2;
+      data.baseline.forEach((v, i) => {
+        if (i === 0) ctx.moveTo(getX(i), getY(v));
+        else ctx.lineTo(getX(i), getY(v));
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Area gradient under current line
+      const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+      grad.addColorStop(0, "rgba(59, 130, 246, 0.35)");
+      grad.addColorStop(1, "rgba(59, 130, 246, 0.0)");
+
+      ctx.beginPath();
+      data.current.forEach((v, i) => {
+        if (i === 0) ctx.moveTo(getX(i), getY(v));
+        else ctx.lineTo(getX(i), getY(v));
+      });
+      ctx.lineTo(getX(data.current.length - 1), pad.top + plotH);
+      ctx.lineTo(getX(0), pad.top + plotH);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Current solid line
+      ctx.beginPath();
+      ctx.strokeStyle = "#3b82f6";
+      ctx.lineWidth = 2.5;
+      data.current.forEach((v, i) => {
+        if (i === 0) ctx.moveTo(getX(i), getY(v));
+        else ctx.lineTo(getX(i), getY(v));
+      });
+      ctx.stroke();
+
+      // Data points
+      data.current.forEach((v, i) => {
+        const x = getX(i);
+        const y = getY(v);
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = "#0f172a";
+        ctx.fill();
+        ctx.strokeStyle = "#60a5fa";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+    }
+
+    // Slide-Over Detail Drawer Controls
+    function openDetailDrawer(acc) {
+      selectedAccount = acc;
+      document.getElementById("drawer-company").textContent = acc.company;
+      document.getElementById("drawer-id").textContent = "ID: " + acc.id;
+      document.getElementById("drawer-mrr").textContent = acc.mrr;
+      document.getElementById("drawer-plan").textContent = acc.plan;
+      document.getElementById("drawer-seats").textContent = acc.seats;
+      document.getElementById("drawer-renewal").textContent = acc.renewal;
+      document.getElementById("drawer-health").textContent = acc.health;
+      document.getElementById("drawer-contact-name").textContent = acc.contact;
+      document.getElementById("drawer-contact-email").textContent = acc.email;
+      document.getElementById("drawer-region").textContent = acc.region;
+
+      const badge = document.getElementById("drawer-status-badge");
+      badge.textContent = acc.status;
+      badge.className = "px-3 py-1 rounded-full text-xs font-semibold " + getStatusClasses(acc.status);
+
+      document.getElementById("drawer-activity").innerHTML = acc.activity.map(item => `
+        <li class="flex items-start gap-2.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-1.5 shrink-0"></span>
+          <span>${item}</span>
+        </li>
+      `).join("");
+
+      document.getElementById("detail-drawer-backdrop").classList.remove("hidden");
+      document.getElementById("detail-drawer").classList.remove("translate-x-full");
+      document.getElementById("detail-drawer").setAttribute("aria-hidden", "false");
+    }
+
+    function closeDetailDrawer() {
+      document.getElementById("detail-drawer-backdrop").classList.add("hidden");
+      document.getElementById("detail-drawer").classList.add("translate-x-full");
+      document.getElementById("detail-drawer").setAttribute("aria-hidden", "true");
+    }
+
+    // Toast Notification
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add("hidden"), 2400);
+    }
+
+    // Copy summary using execCommand fallback
+    function copyAccountSummary() {
+      if (!selectedAccount) return;
+      const text = `${selectedAccount.company} (${selectedAccount.id}) | Plan: ${selectedAccount.plan} | MRR: ${selectedAccount.mrr} | Status: ${selectedAccount.status}`;
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Account summary copied!");
+      } catch (e) {
+        showToast("Unable to copy summary.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Bind UI Events
+    function bindEvents() {
+      // Sidebar mobile drawer
+      const sidebar = document.getElementById("sidebar");
+      const sidebarBackdrop = document.getElementById("sidebar-backdrop");
+      const openSidebar = () => {
+        sidebar.classList.remove("-translate-x-full");
+        sidebarBackdrop.classList.remove("hidden");
+      };
+      const closeSidebar = () => {
+        sidebar.classList.add("-translate-x-full");
+        sidebarBackdrop.classList.add("hidden");
+      };
+      document.getElementById("open-sidebar-btn").addEventListener("click", openSidebar);
+      document.getElementById("close-sidebar-btn").addEventListener("click", closeSidebar);
+      sidebarBackdrop.addEventListener("click", closeSidebar);
+
+      // Timeframe 7D/30D/90D switcher
+      document.querySelectorAll(".range-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".range-btn").forEach(b => {
+            b.className = "range-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 text-slate-400 hover:text-white";
+          });
+          btn.className = "range-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 bg-blue-600 text-white shadow-glow-sm";
+          updateDashboard(btn.dataset.range);
+        });
+      });
+
+      // Search input
+      document.getElementById("table-search").addEventListener("input", e => {
+        renderTable(e.target.value);
+      });
+
+      // Detail drawer close/copy
+      document.getElementById("close-drawer-btn").addEventListener("click", closeDetailDrawer);
+      document.getElementById("drawer-close-footer").addEventListener("click", closeDetailDrawer);
+      document.getElementById("detail-drawer-backdrop").addEventListener("click", closeDetailDrawer);
+      document.getElementById("drawer-copy-btn").addEventListener("click", copyAccountSummary);
+
+      // Floating Contact Widget (hover + click bounce out)
+      const widget = document.getElementById("contact-widget");
+      const toggleBtn = document.getElementById("contact-toggle");
+      const menu = document.getElementById("contact-menu");
+      const iconChat = document.getElementById("contact-icon-chat");
+      const iconClose = document.getElementById("contact-icon-close");
+      let contactOpen = false;
+
+      const setContactState = (open) => {
+        contactOpen = open;
+        toggleBtn.setAttribute("aria-expanded", String(open));
+        if (open) {
+          menu.classList.remove("hidden");
+          menu.classList.add("flex");
+          iconChat.classList.add("hidden");
+          iconClose.classList.remove("hidden");
+        } else {
+          menu.classList.add("hidden");
+          menu.classList.remove("flex");
+          iconChat.classList.remove("hidden");
+          iconClose.classList.add("hidden");
+        }
+      };
+
+      toggleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setContactState(!contactOpen);
+      });
+      widget.addEventListener("mouseenter", () => setContactState(true));
+      widget.addEventListener("mouseleave", () => setContactState(false));
+      document.addEventListener("click", (e) => {
+        if (!widget.contains(e.target)) setContactState(false);
+      });
+
+      // Escape key closes drawers
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeDetailDrawer();
+          closeSidebar();
+          setContactState(false);
+        }
+      });
+
+      // Responsive canvas redraw on resize
+      window.addEventListener("resize", () => {
+        drawRevenueChart(TIMEFRAME_DATA[activeRange]);
+      });
+    }
+
+    // Boot App
+    window.addEventListener("DOMContentLoaded", () => {
+      initConfig();
+      bindEvents();
+      renderTable();
+      updateDashboard("30D");
+    });
+  </script>
+</body>
+</html>
